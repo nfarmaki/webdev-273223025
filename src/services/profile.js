@@ -41,7 +41,8 @@ module.exports = function profileService({ db, repos, hasher, loginLimiter }) {
 
     // An account with a password must prove it knows the current one; wrong guesses are counted like
     // failed sign-ins. An account made through Google has no password yet and may set a first one.
-    async changePassword(userId, input, { address = 'unknown' } = {}) {
+    // keepSessionId is the session making the change; every other session of this user is closed.
+    async changePassword(userId, input, { address = 'unknown', keepSessionId = null } = {}) {
       const user = await requireUser(userId);
       const { currentPassword, newPassword } = input ?? {};
       const wait = loginLimiter.retryAfterMs(address, user.email);
@@ -57,6 +58,9 @@ module.exports = function profileService({ db, repos, hasher, loginLimiter }) {
         loginLimiter.clear(address, user.email);
       }
       await repos.users.setPasswordHash(db, userId, await hasher.hash(checked));
+      // Anyone else holding a sign-in for this account (a forgotten shared computer, a stolen cookie)
+      // is signed out now; the session that made the change stays.
+      await repos.sessions.removeOthersOf(db, userId, keepSessionId);
     },
   };
 };

@@ -158,3 +158,34 @@ test('AC-76 a user that does not exist is treated as signed out on both profile 
   assert.equal((await thrown(() => s.profile.update(9999, { displayName: 'Ghost' }))).status, 401);
   assert.equal((await thrown(() => s.profile.changePassword(9999, { newPassword: 'whatever-1' }))).status, 401);
 });
+
+// Sessions are stored with the user id inside their data (see infra/sessionStore.js).
+const saveSession = (db, sid, userId) => repos.sessions.save(db, sid, JSON.stringify({ userId, cookie: {} }), '2027-01-01T00:00:00.000Z');
+const sessionIds = async (db) => (await db.all('SELECT sid FROM sessions ORDER BY sid')).map((r) => r.sid);
+
+test('AC-84 changing the password signs the account out everywhere else and keeps the session that changed it', async () => {
+  const { s, db, alice, bob } = await setup();
+  await saveSession(db, 'alice-laptop', alice.id);
+  await saveSession(db, 'alice-phone', alice.id);
+  await saveSession(db, 'bob-laptop', bob.id);
+  await s.profile.changePassword(alice.id, { currentPassword: 'password-1', newPassword: 'brand-new-1' }, { keepSessionId: 'alice-laptop' });
+  assert.deepEqual(await sessionIds(db), ['alice-laptop', 'bob-laptop']);
+});
+
+test('AC-84 a refused password change signs nobody out', async () => {
+  const { s, db, alice } = await setup();
+  await saveSession(db, 'alice-laptop', alice.id);
+  await saveSession(db, 'alice-phone', alice.id);
+  await thrown(() => s.profile.changePassword(alice.id, { currentPassword: 'wrong', newPassword: 'brand-new-1' }, { keepSessionId: 'alice-laptop' }));
+  await thrown(() => s.profile.changePassword(alice.id, { currentPassword: 'password-1', newPassword: 'short' }, { keepSessionId: 'alice-laptop' }));
+  assert.deepEqual(await sessionIds(db), ['alice-laptop', 'alice-phone']);
+});
+
+test('AC-84 a Google-only account that sets a first password also closes its other sessions', async () => {
+  const { s, db } = await setup();
+  const social = await s.auth.signInWithProvider({ provider: 'google', subject: 'g-2', email: 'social@example.com', emailVerified: true });
+  await saveSession(db, 'social-a', social.id);
+  await saveSession(db, 'social-b', social.id);
+  await s.profile.changePassword(social.id, { newPassword: 'first-password' }, { keepSessionId: 'social-a' });
+  assert.deepEqual(await sessionIds(db), ['social-a']);
+});

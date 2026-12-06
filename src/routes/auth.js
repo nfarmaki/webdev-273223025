@@ -34,7 +34,7 @@ module.exports = function authRoutes({ auth, profile }) {
   });
 
   router.post('/me/password', requireAuth, async (req, res) => {
-    await profile.changePassword(req.userId, req.body, { address: req.ip });
+    await profile.changePassword(req.userId, req.body, { address: req.ip, keepSessionId: req.sessionID });
     res.status(204).end();
   });
 

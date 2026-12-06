@@ -120,6 +120,16 @@ const sessions = {
   touch: (db, sid, expiresAt) => db.run('UPDATE sessions SET expires_at = ? WHERE sid = ?', [expiresAt, sid]),
   remove: (db, sid) => db.run('DELETE FROM sessions WHERE sid = ?', [sid]),
   removeExpired: (db, nowIso) => db.run('DELETE FROM sessions WHERE expires_at < ?', [nowIso]),
+  // The user id lives inside the stored data, not in its own column, so the rows are read and matched
+  // here. That is fine at this size; a user_id column (a new migration) would make it one query.
+  removeOthersOf: async (db, userId, keepSid) => {
+    const rows = await db.all('SELECT sid, data FROM sessions');
+    const mine = rows.filter((row) => {
+      if (row.sid === keepSid) return false;
+      try { return String(JSON.parse(row.data).userId) === String(userId); } catch { return false; }
+    });
+    for (const row of mine) await db.run('DELETE FROM sessions WHERE sid = ?', [row.sid]);
+  },
 };
 
 module.exports = { users, tokens, books, clubs, memberships, meetings, sessions };

@@ -213,6 +213,7 @@ Every database call is asynchronous behind one small interface (`get`, `all`, `r
 - [AC-81] A host can edit a meeting from the host page: the form opens filled with the saved date, place, topic, questions and tags, saving changes that meeting and adds no second one, and Cancel leaves it untouched.
 - [AC-82] The row of seats on a club never contradicts the text beside it: one member always fills a seat, and a club with a free place never shows every seat taken.
 - [AC-83] Google sign-in uses PKCE (S256): the sign-in address carries a challenge made from a random verifier that stays in the server-side session, the token request sends that verifier, the verifier is single-use, and a callback with no stored verifier is refused with 400.
+- [AC-84] Changing a password (or setting a first one on a Google-only account) closes every other browser session of that account and keeps the one that made the change; a refused change closes nothing, and other people's sessions are never touched.
 
 ## Spec vs result
 
