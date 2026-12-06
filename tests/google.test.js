@@ -105,6 +105,21 @@ test('AC-41 with no Google credentials both Google routes answer 503 and passwor
     assert.equal((await c.signUp('alice')).status, 201);
   }));
 
+test('AC-83 the callback hands Google the same PKCE verifier the sign-in started with', () => {
+  const seen = {};
+  const recording = {
+    authUrl: (state, verifier) => { seen.start = verifier; return `https://accounts.example/auth?state=${state}`; },
+    exchangeCode: async (code, verifier) => { seen.exchange = verifier; return { subject: 'g-1', email: 'a@example.com', emailVerified: true }; },
+  };
+  return withServer(async (base) => {
+    const browser = new Client(base);
+    const state = await begin(browser);
+    assert.match(seen.start, /^[A-Za-z0-9_-]{43,128}$/);
+    assert.equal((await browser.raw(`/api/auth/google/callback?code=good&state=${state}`)).status, 302);
+    assert.equal(seen.exchange, seen.start);
+  }, undefined, recording);
+});
+
 // ---- the Google client itself, with a fake fetch: Google is never called ----
 
 const config = { clientId: 'client-123', clientSecret: 'shh', redirectUri: 'https://app.example/api/auth/google/callback' };
