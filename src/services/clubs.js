@@ -62,11 +62,17 @@ module.exports = function clubsService({ db, repos }) {
     async updateClub(actorId, id, input) {
       await getClubAsHost(actorId, id);
       const fields = await parseClubInput(input);
-      if (fields.capacity < (await repos.memberships.count(db, id))) {
-        throw conflict('Capacity cannot be lower than the current number of members.');
-      }
-      await repos.clubs.update(db, id, fields);
-      return repos.clubs.findById(db, id);
+      // Counting the members and saving the new capacity happen in one transaction, with the club's
+      // row locked, exactly like joining. Otherwise someone could join between the two steps and the
+      // club would end up with more members than places.
+      return db.transaction(async (tx) => {
+        await getClubForUpdate(id, tx);
+        if (fields.capacity < (await repos.memberships.count(tx, id))) {
+          throw conflict('Capacity cannot be lower than the current number of members.');
+        }
+        await repos.clubs.update(tx, id, fields);
+        return repos.clubs.findById(tx, id);
+      });
     },
 
     async deleteClub(actorId, id) {
