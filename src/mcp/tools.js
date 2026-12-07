@@ -2,9 +2,10 @@
 
 const { badRequest } = require('../errors');
 const { MAX_ID } = require('../constants');
+const { isValidId } = require('../services/validate');
 
 function clubIdArg(args) {
-  if (!Number.isInteger(args.clubId) || args.clubId < 1 || args.clubId > MAX_ID) throw badRequest(`clubId must be a whole number from 1 to ${MAX_ID}.`);
+  if (!isValidId(args.clubId)) throw badRequest(`clubId must be a whole number from 1 to ${MAX_ID}.`);
   return args.clubId;
 }
 

@@ -1,7 +1,7 @@
 'use strict';
 
 const { badRequest } = require('../errors');
-const { LIMITS } = require('../constants');
+const { LIMITS, MAX_ID } = require('../constants');
 
 const MIN_PASSWORD = 8;
 
@@ -25,4 +25,8 @@ function checkNewPassword(password) {
   return password;
 }
 
-module.exports = { nonEmptyString, checkNewPassword };
+// The one rule for an id that comes from outside, whether from a web address or from an MCP tool:
+// a whole number from 1 up to the largest id the database holds.
+const isValidId = (value) => Number.isInteger(value) && value >= 1 && value <= MAX_ID;
+
+module.exports = { nonEmptyString, checkNewPassword, isValidId };
