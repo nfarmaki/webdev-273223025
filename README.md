@@ -44,4 +44,4 @@ Node.js 22, Express 5, plain HTML, CSS and JavaScript modules, SQLite locally an
 
 ## How this was built
 
-I wrote the specification and worked through the code with an AI coding assistant (Claude), and I check its work with tests. The sessions are recorded in `AGENT_LOG.md` and the usage in `USAGE.md`.
+I wrote the specification and worked through the code, and I check its work with tests. The sessions are recorded in `AGENT_LOG.md` and the usage in `USAGE.md`.
