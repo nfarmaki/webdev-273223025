@@ -50,9 +50,9 @@ The open clubs list: loading (a placeholder while the list is held back), empty 
 
 ## Request waterfall
 
-The page is plain HTML, one stylesheet pair and nine small JavaScript modules, with no framework and no images, so a first visit is: the HTML, `tokens.css`, `app.css`, nine module files, then `/api/config` and `/api/me`, then the data for the screen. All of it comes from one origin (the Content Security Policy allows nothing else), so there is one connection and no third-party request.
+The page is plain HTML, one stylesheet pair and twelve small JavaScript modules, with no framework and no images, so a first visit is: the HTML, `tokens.css`, `app.css`, twelve module files, then `/api/config` and `/api/me`, then the data for the screen. All of it comes from one origin (the Content Security Policy allows nothing else), so there is one connection and no third-party request.
 
-- Not measured yet: I have not captured the browser's Network tab on the public site, so there are no timings here (see known gaps).
+- Measured once on 7 Dec 2026 (Chrome Incognito, cache disabled): the signed-out sign-in page made 17 requests and finished in 342 ms. See known gap 4 for the numbers and for what is still not timed.
 
 ## Security
 
@@ -82,8 +82,8 @@ The page is plain HTML, one stylesheet pair and nine small JavaScript modules, w
 - What leaves the app: only the notes text the host pasted and the fixed list of tags, sent to Google's Gemini API from the server. Names, e-mails, ids, club data, passwords and session tokens are never sent, and the logs record only the outcome and duration of a call, never the text.
 - Model: `gemini-flash-lite-latest`, a Google alias that may point to a different model over time; the 8 second timeout and the validation keep the feature safe when it does.
 - What happens when the provider is down: timeout, 429, 5xx, an empty answer or output that fails validation all give the manual fallback; the meeting can still be saved by hand. Logged outcomes: `no-key`, `http-404`, `http-503`, `http-429`, `timeout`, `empty`, `invalid-or-error`.
-- Cost of one call: about 300 tokens in (a pasted blurb, the tag list and instructions) and at most about 300 tokens out (three questions of up to 200 characters, up to two tags, JSON). At Google's published paid-tier list price for Gemini 3.5 Flash-Lite, $0.30 per million input tokens and $2.50 per million output tokens (price seen in search results on 2026-11-30), that is about $0.00009 plus $0.00075, so under 0.1 cent per call. The project uses the free tier, so it costs nothing so far. Thinking tokens, if the model uses them, count as output and would raise the figure.
-- Still to confirm before the defence: that `gemini-flash-lite-latest` currently points to that model, the exact output price on the provider's pricing page (it was not visible to me in full), and the free tier's data-use terms.
+- Cost of one call: about 300 tokens in (a pasted blurb, the tag list and instructions) and at most about 300 tokens out (three questions of up to 200 characters, up to two tags, JSON). Google's Gemini API page for Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`, stable) gives a paid-tier list price of $0.30 per million input tokens and $2.50 per million output tokens (read on 7 Dec 2026). That is about $0.00009 plus $0.00075, so roughly $0.0008 or under 0.1 cent per call. The project uses the free tier, so it costs nothing so far. Thinking tokens, if the model uses them, count as output and would raise the figure.
+- Still to confirm before the defence: that the alias `gemini-flash-lite-latest` really points to `gemini-3.5-flash-lite`. Google's pages I read do not say what the alias points to, only that "latest" aliases are switched when a new model is released, so the price above is for the model I expect it to be, not one I have proved it is. The free tier's data-use terms are written up in `DEFENSE.md`.
 - How I checked: the live feature worked against the real API with real notes (Hamlet), and the fallback appeared for each real failure; the unit tests use a fake client (AC-19 to AC-25, AC-42).
 
 ## MCP server in production
