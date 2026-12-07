@@ -72,10 +72,10 @@ The page is plain HTML, one stylesheet pair and nine small JavaScript modules, w
 2. **Sign-in guessing is slowed, not stopped.** Five failures per account and address, and 20 per address, block for 15 minutes (AC-68). The counts are in the server's memory, so a restart clears them and several servers would not share them; creating accounts (registration) is not limited.
 3. **`/health` does not check the database**, so it says "ok" when only the web server is up.
 4. **The request waterfall and page speed on the public site are not measured**, and the keyboard flow has been checked in headless Chromium and not yet by a person on a real browser and phone.
-5. **The demo accounts share one published password.** They exist only if the seed was run against the public database; remove them or change the password if that matters.
+5. **The demo data on the public site was entered by hand,** with a password that is not in the repository, using made-up names and addresses. The seed (`npm run seed`) is local only and refuses production, so the published seed password never works on the public site. Delete the demo accounts after the defence if they are no longer needed.
 6. **Free-tier limits:** Render sleeps when idle; Neon's free plan and the Gemini free tier have usage limits and their data-handling terms apply to what is sent.
 7. **Logging is plain text to Render's log;** there is no alerting.
-8. **Changing a password does not sign out other devices or end MCP tokens.** A session that was already open elsewhere stays open until it expires (seven days). The profile routes and tests are described in `docs/PROFILE_EXPLAINED.md`; their HTTP tests need one run on a full install.
+8. **Changing a password ends the other browser sessions but not MCP tokens.** Other sessions of that account are closed (AC-84), and the one that made the change stays; an access token made with `POST /api/me/tokens` keeps working until it is replaced. The profile routes and tests are described in `docs/PROFILE_EXPLAINED.md`; the HTTP tests need one run on a full install.
 
 ## Model feature in production
 

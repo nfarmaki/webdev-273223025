@@ -33,16 +33,13 @@ In the Google Cloud console, on the OAuth client, add this **authorised redirect
 
 While the consent screen is in Testing mode, only the test users you list there can sign in.
 
-## 4. Demo data (optional)
+## 4. Demo data
 
-`npm run seed` refuses to run in production on purpose. To fill the public database with the demo readers and clubs, run it
-from your own machine or Codespace, pointing at Neon:
+Do not run the seed against the public database. `npm run seed` is for a local database only and refuses to run in
+production on purpose, because its demo accounts share a password that is published in the repository.
 
-```
-DATABASE_URL='<the Neon string>' npm run seed
-```
-
-The demo accounts all share a published password, so seed only if you are happy for the public to sign in with them.
+The demo data on the public site was entered by hand through the normal sign-up and club pages, with a password that is
+not in the repository. It uses made-up names and addresses and can be deleted at any time.
 
 ## Free-tier behaviour to know before the defence
 
