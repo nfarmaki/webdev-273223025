@@ -18,7 +18,7 @@
 
 **Checkpoints used:** I checked the agent's work myself between steps before accepting it.
 
-**What I changed by hand:** I made changes of my own as I had limits set regarding the member limit on a club, for example
+**What I changed by hand:** I made changes of my own as I had limits set regarding the member limit on a club, for example there is an upper menber limit and when  changes are made, the new limit cannot fall below current members.
 
 ## Session 2 — Interface, sign-in and the model feature
 
