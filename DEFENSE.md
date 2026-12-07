@@ -31,6 +31,8 @@ An assistant can do the same things through the MCP server.
 
 - The database shape: There are six tables: users, auth_identities, books, clubs, meetings and club_memberships. The many-to-many is between users and clubs, stored in club_memberships, because a person joins many clubs and a club has many members, so neither table can hold the link. Its primary key on the pair of user and club makes a second join of the same pair impossible. Migrations 001 to 004 build and change the tables, in order, for both SQLite and PostgreSQL.
 
+- When Google sends the user back to my site, it adds a one-time code to the address. If someone stole it, they could trade it for a login. To stop that, before sending the user to Google my server makes a code verifier and keeps it in its own server-side session. Google only receives a fingerprint of it (the code challenge). When my server trades the code for a login, it sends the real code verifier, and Google checks that it matches the fingerprint. A thief who steals the code does not have the code verifier, so Google rejects the request.
+
 ## How I know it works
 
 - Every promise in SPEC.md has a number (AC-1 to AC-82, 80 of them). Each number appears in the name of at least one test, and a course check script (`checks/ex3.mjs`) fails if one is missing. So I can pick any promise and show the test that proves it.
@@ -44,9 +46,9 @@ An assistant can do the same things through the MCP server.
 1. The PostgreSQL code has only been tested against a fake database in the automated tests. It works by hand on the live site, but the "last place" lock has not been stress-tested. I would fix this by running the tests against a real PostgreSQL in CI.
 2. Wrong password guesses are slowed but not stopped. The counters live in the server's memory, so a restart clears them, and registering new accounts is not limited at all. I would keep the counters in the database and limit registration too.
 3. `/health` says "ok" even when the database is down, because it only checks the web server. I would make it run a quick query.
-4. The speed of the live site is not measured, and the keyboard flow was only tested in a headless browser, not by a person on a real phone. I would do both by hand.
-5. A password change does not sign out other sessions or remove MCP tokens, so an old session keeps working. I would delete the other sessions and tokens when the password changes.
-6. If the demo accounts were created on the live database, they share one published password. I would remove them or change it.
+4. I measured the live site on 7 December 2026 in an Incognito window with the extensions off. The sign-in page made 17 requests, transferred 35.6 kB and finished in 342 ms. The signed-in Open clubs page made 19 requests and finished in 513 ms. Each was one run, with the site already awake. I checked the keyboard by using only Tab, Shift+Tab, Enter and Space, with no mouse, to reach every screen in the menu: Open clubs, My shelf, Calendar, Host and Profile. Everything could be reached and used. I have not timed the first visit after the site has slept: Render warns this can take 50 seconds or more, so I will open the site a few minutes before the defence. I have not tried the site on a phone or with a screen reader.
+5. A password change does not remove MCP tokens, so a token made earlier keeps working until it is replaced. I would delete the user's tokens when the password changes, the same way I now delete their other sessions.
+6. The live site has demo accounts, clubs and meetings that I entered by hand through the normal sign-up and club pages, with a password that is not in the repository. The seed script, whose demo password is published in the repository, refuses to run in production, so that password does not work on the live site. The data uses made-up names and addresses, and I can delete it with one query. I made a Neon backup branch with no expiry before the defence, so I can restore the data if something is deleted.
 
 ## The thing in this repository I did not write and cannot explain
 
