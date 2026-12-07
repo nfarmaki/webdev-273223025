@@ -99,3 +99,10 @@ test('AC-67 an id larger than a database integer is refused as not valid, over H
   const join = tools.find((t) => t.name === 'join_club');
   assert.equal((await thrown(() => join.handler({ clubId: 2147483648 }))).status, 400);
 });
+
+test('AC-86 one rule says what a valid id is: a whole number from 1 to 2147483647', () => {
+  const { isValidId } = require('../src/services/validate');
+  assert.equal(typeof isValidId, 'function');
+  for (const good of [1, 42, 2147483647]) assert.equal(isValidId(good), true, String(good));
+  for (const bad of [0, -1, 1.5, 2147483648, NaN, Infinity, '3', null, undefined, {}]) assert.equal(isValidId(bad), false, String(bad));
+});
