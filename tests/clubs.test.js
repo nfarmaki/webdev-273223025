@@ -3,6 +3,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { setup, thrown } = require('./helpers');
+const repos = require('../src/data/repos');
+const clubsService = require('../src/services/clubs');
+const membershipsService = require('../src/services/memberships');
 
 const club = (over = {}) => ({ name: 'Sci-fi Sundays', description: 'Weekly sci-fi.', capacity: 3, ...over });
 
@@ -137,4 +140,37 @@ test('AC-77 every club read carries the host avatar, empty until the host picks 
   assert.equal(listed.host_avatar_color, 'plum');
   const [hosted] = await s.clubs.listHostedClubs(alice.id);
   assert.equal(hosted.host_avatar_color, 'plum');
+});
+
+test('AC-85 lowering the capacity while someone joins never leaves the club over capacity', async () => {
+  const { db, alice, bob, carol } = await setup();
+  let joining = null;
+  // Right after the capacity check has counted the members, carol tries to join. Nothing else changes,
+  // so this is the exact moment the old code was open to: it counted one member, carol joined, and the
+  // capacity was then lowered to one anyway.
+  const slowRepos = {
+    ...repos,
+    memberships: {
+      ...repos.memberships,
+      count: async (conn, clubId) => {
+        const members = await repos.memberships.count(conn, clubId);
+        if (!joining && members === 1) {
+          joining = memberships.join(carol.id, clubId).then(() => 'joined', (error) => error.status);
+          await new Promise((resolve) => setImmediate(resolve));
+        }
+        return members;
+      },
+    },
+  };
+  const clubs = clubsService({ db, repos: slowRepos });
+  const memberships = membershipsService({ db, repos: slowRepos, clubs });
+
+  const created = await clubs.createClub(alice.id, club({ capacity: 2 }));
+  await memberships.join(bob.id, created.id);
+  const change = await clubs.updateClub(alice.id, created.id, club({ capacity: 1 })).then(() => 'changed', (error) => error.status);
+  await joining;
+
+  const members = await repos.memberships.count(db, created.id);
+  const capacity = (await repos.clubs.findById(db, created.id)).capacity;
+  assert.ok(members <= capacity, `${members} members in a club with ${capacity} place(s) (capacity change: ${change}, join: ${await joining})`);
 });

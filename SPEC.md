@@ -214,6 +214,7 @@ Every database call is asynchronous behind one small interface (`get`, `all`, `r
 - [AC-82] The row of seats on a club never contradicts the text beside it: one member always fills a seat, and a club with a free place never shows every seat taken.
 - [AC-83] Google sign-in uses PKCE (S256): the sign-in address carries a challenge made from a random verifier that stays in the server-side session, the token request sends that verifier, the verifier is single-use, and a callback with no stored verifier is refused with 400.
 - [AC-84] Changing a password (or setting a first one on a Google-only account) closes every other browser session of that account and keeps the one that made the change; a refused change closes nothing, and other people's sessions are never touched.
+- [AC-85] Lowering a club's capacity can never leave it with fewer places than members, even when someone joins at the same moment: either the capacity change is refused with 409 or the join is, and the club never ends up over capacity.
 
 ## Spec vs result
 
