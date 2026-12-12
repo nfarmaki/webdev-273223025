@@ -89,23 +89,27 @@ Lecture 5: What the agent built, part 1. Topics: HTTP, REST vs GraphQL, data mod
 
 If the requested lecture does not exist, the tool returns a readable message with `isError: true`.
 
-### Tool 2: list_lectures
+### Tool 2: search_lectures
 
-This tool lists the numbers and titles of the available lectures.
+This is my custom MCP tool. It searches the local `lectures.json` file for lectures whose titles or topics contain a specified keyword.
 
-It reads data from the local `lectures.json` file.
+The search is case-insensitive and can return multiple matching lectures.
 
-**Input:**
+**Example input:**
 
 ```json
-{}
+{
+  "keyword": "HTTP"
+}
 ```
 
 **Output:**
 
-A numbered list of lecture titles.
+The tool returns the lecture numbers, titles, and topics matching the keyword.
 
-This tool can help an AI assistant answer questions about the structure of the course.
+If no lectures match, it returns a readable message explaining that no results were found.
+
+The tool also validates its input and returns a JSON-RPC error if the keyword is missing or invalid.
 
 ## Session Transcript
 
@@ -191,6 +195,8 @@ This is expected because JSON-RPC notifications do not require a reply.
 ```
 
 The server successfully returned both available tools.
+
+This transcript was recorded early in Exercise 1. The second tool was later renamed from `list_lectures` to `search_lectures` (see "The Two Tools" above), and the project's five club tools were added in Exercise 2 and later, so today's `tools/list` answer has more entries.
 
 ### 4. Successful Tool Call
 
@@ -279,25 +285,3 @@ Manual testing confirmed that initialization, tool discovery, successful tool ca
 The automated checker reported **12/12 checks passed**.
 
 The Gemini CLI experiment and its final results remain to be completed.
-
-### Tool 2: search_lectures
-
-This is my custom MCP tool. It searches the local `lectures.json` file for lectures whose titles or topics contain a specified keyword.
-
-The search is case-insensitive and can return multiple matching lectures.
-
-**Example input:**
-
-```json
-{
-  "keyword": "HTTP"
-}
-```
-
-**Output:**
-
-The tool returns the lecture numbers, titles, and topics matching the keyword.
-
-If no lectures match, it returns a readable message explaining that no results were found.
-
-The tool also validates its input and returns a JSON-RPC error if the keyword is missing or invalid.
