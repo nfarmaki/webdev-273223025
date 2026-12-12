@@ -217,6 +217,7 @@ Every database call is asynchronous behind one small interface (`get`, `all`, `r
 - [AC-85] Lowering a club's capacity can never leave it with fewer places than members, even when someone joins at the same moment: either the capacity change is refused with 409 or the join is, and the club never ends up over capacity.
 - [AC-86] An id is valid by one rule, a whole number from 1 to 2147483647, written once and used by both the HTTP routes and the MCP tools.
 - [AC-87] `GET /health` answers 200 with `{"status":"ok","db":"ok"}` when the database answers, and 503 with `{"status":"error","db":"down"}` when it does not; the log gets one plain sentence and never the connection string.
+- [AC-88] The app stops at start-up, before it connects to anything, with exit code 1 and a sentence that names each missing setting and never a value: `SESSION_SECRET` set but blank in any mode, and `SESSION_SECRET` or `DATABASE_URL` missing when `NODE_ENV` is `production`. Unset outside production still works (a development secret and a local SQLite file).
 
 ## Spec vs result
 

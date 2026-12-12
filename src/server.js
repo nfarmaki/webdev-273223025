@@ -1,5 +1,14 @@
 'use strict';
 
+// Checked before anything else is loaded, so a missing setting stops the app at once with a clear sentence.
+const { missingSettings, startupMessage } = require('./infra/startupCheck');
+
+const missing = missingSettings(process.env);
+if (missing.length > 0) {
+  console.error(startupMessage(missing));
+  process.exit(1);
+}
+
 const session = require('express-session');
 const { connect } = require('./data/connect');
 const { createServices } = require('./services');
@@ -10,11 +19,8 @@ const { createGeminiClient } = require('./infra/geminiClient');
 const { createSessionStore } = require('./infra/sessionStore');
 
 const production = process.env.NODE_ENV === 'production';
-const sessionSecret = process.env.SESSION_SECRET || (production ? null : 'dev-only-secret');
-if (!sessionSecret) {
-  console.error('SESSION_SECRET must be set in production.');
-  process.exit(1);
-}
+// In production the check above has already made sure a real secret exists.
+const sessionSecret = process.env.SESSION_SECRET || 'dev-only-secret';
 
 async function main() {
   // PostgreSQL when DATABASE_URL is set (the public deployment), otherwise a local SQLite file.
