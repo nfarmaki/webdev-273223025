@@ -253,7 +253,7 @@ test('AC-50 /health answers 200, the site serves a titled page, and every respon
   withServer(async (base) => {
     const health = await fetch(`${base}/health`);
     assert.equal(health.status, 200);
-    assert.deepEqual(await health.json(), { status: 'ok' });
+    assert.deepEqual(await health.json(), { status: 'ok', db: 'ok' });
     const page = await fetch(base);
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-type'), /text\/html/);
@@ -263,6 +263,16 @@ test('AC-50 /health answers 200, the site serves a titled page, and every respon
     assert.match(csp, /frame-ancestors 'none'/);
     assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
   }));
+
+test('AC-87 /health answers 503 with a short body when the database does not answer', () =>
+  withServer(
+    async (base) => {
+      const health = await fetch(`${base}/health`);
+      assert.equal(health.status, 503);
+      assert.deepEqual(await health.json(), { status: 'error', db: 'down' });
+    },
+    { health: { check: async () => ({ ok: false, body: { status: 'error', db: 'down' } }) } },
+  ));
 
 test('AC-48 over HTTP: hosted clubs, and a club\'s meetings for the host and members but not for outsiders', () =>
   withServer(async (base) => {
