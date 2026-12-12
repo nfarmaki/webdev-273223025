@@ -7,3 +7,5 @@
 | 2026-11-30 | Gemini CLI (PostgreSQL, deployment, readiness) | — | — | — | — |
 | 2026-11-30 | Gemini CLI (profile page) | — | — | — | — |
 | 2026-12-01 | Gemini CLI (bug fixes, clean-up) | — | — | — | — |
+| 2026-12-07 | Claude (gap fixes, cold-start check, document corrections) | — | — | — | — |
+| 2026-12-13 | Claude (audit, /health and start-up check, documents) | — | — | — | — |

@@ -94,3 +94,32 @@
 - Investigated a browser console error during live testing and confirmed it came from a browser extension rather than the app.
 
 **What I wrote by hand:** Wrote my own explanations in `DEFENSE.md`, updated the approval line in `SPEC.md`, and added a warning sentence directly to the host form.
+
+## Session 6 — Gap fixes, audit against the exercises and document corrections
+
+**Date:** 2026-12-07 to 2026-12-13
+
+**Goal:** Close the gaps listed in READINESS.md, check the repository against the four exercise pages, and make the documents say what the code and the tests really show.
+
+**Tool:** Claude (not Gemini CLI).
+
+**Autonomy level:** The agent edited files, ran the tests and the course checks, and committed under my name. It pushed only after I wrote "push".
+
+**Actions:** On 7 December the agent closed gaps one at a time, test first: other sessions are signed out when the password changes, PKCE (S256) in the Google sign-in, changing a club's capacity in one locked transaction, one shared rule for what a valid id is, and a page icon. We also recorded the measured page speed and a cold start in READINESS.md. On 13 December I asked it to check the repository against the four exercise pages. It reported the gaps, and I told it to fix them. It added AC-87 (`/health` asks the database and answers 503 when it is down) and AC-88 (the app stops at start-up and names a missing setting), each as a `test(...)` commit followed by a `fix(...)` commit. It also added a Traceability table and a table of how each screen is drawn to SPEC.md, and corrected the MCP README.
+
+**Checkpoints used:** `npm test` in my Codespace (190 tests, 178 passed, 12 browser tests skipped because Playwright is not installed there), `npm run coverage` (both gates passed), `node checks/ex2.mjs`, the MCP check (12 of 12), CI on GitHub (green on the pushed commits), and the live `/health` after the deploy.
+
+**What went wrong and how I resolved it:**
+- On 7 December the agent told me no cold start had happened. Render's logs showed a new instance had started, so I had it record the cold start in READINESS.md instead.
+- The first Traceability table showed 12 UI criteria with no test. The cause was that the UI tests build their titles from pairs of id and text, and the generator did not read those. The generator was fixed and the table made again: all 86 criteria now point to a test.
+- A draft of the screens table said the Profile screen shows at once. The code loads the user first, so it shows "Loading…" and then the form. The text was corrected.
+- The agent's own workspace had no `express` or `bcryptjs`, so the HTTP tests could not run there. I ran them in my Codespace.
+- The GitHub Contributors box kept showing "claude" even though GitHub's API lists only me. I could not fix this, because the box is GitHub's own cached view.
+
+**Changed in review:** I corrected DEFENSE.md and README.md myself (commits 37e61a1 and c2007b6), and I took every test and coverage figure in the documents from my own Codespace run, not from the agent. I also took the fixed `/health` gap out of the list of known gaps.
+
+**What the agent did that I did not ask for:** It chose to make two new acceptance criteria (AC-87, AC-88) and a start-up check for the gaps the audit found, and it added the Traceability table and the screens table to SPEC.md. I accepted all of it.
+
+**Changes made:** `src/services/health.js`, `src/infra/startupCheck.js`, `src/data/repos.js`, `src/services/index.js`, `src/app.js`, `src/server.js`, `.env.example`, `tests/health.test.js`, `tests/startupCheck.test.js`, `tests/http.test.js`, `SPEC.md`, `READINESS.md`, `docs/DEPLOY.md`, `mcp-server/README.md`.
+
+**Result:** 190 tests, 178 passed, 12 skipped; 99.88% of lines and 97.31% of branches for all of `src/`, and 100% for `src/services/`. The live `/health` answers `{"status":"ok","db":"ok"}`. I have not seen the 503 on the live site.
