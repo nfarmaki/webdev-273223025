@@ -9,3 +9,5 @@
 | 2026-12-01 | Gemini CLI (bug fixes, clean-up) | — | — | — | — |
 | 2026-12-07 | Claude (gap fixes, cold-start check, document corrections) | — | — | — | — |
 | 2026-12-13 | Claude (audit, /health and start-up check, documents) | — | — | — | — |
+| 2026-12-13 | Gemini CLI (description experiment, run 1, original description; both models) | 45,496 | 136 | — | — |
+| 2026-12-13 | Gemini CLI (description experiment, run 2, vague description; both models) | 57,989 | 120 | — | — |

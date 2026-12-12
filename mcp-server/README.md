@@ -248,9 +248,9 @@ This separation ensures that debugging messages do not interfere with MCP commun
 
 ## The Description Experiment
 
-**Status: Pending Gemini CLI experiment.**
+**Status: done on 13 December 2026, one run for each description.**
 
-The experiment will compare two descriptions of the `find_lecture` tool while asking Gemini the same question: "What does lecture 7 cover?"
+I compared two descriptions of the `find_lecture` tool while asking Gemini CLI the same question both times: "What does lecture 7 cover?" I did not name the tool in the question.
 
 Original description:
 
@@ -264,13 +264,11 @@ Modified description:
 Look up information from the course.
 ```
 
-After both tests, record the three required observations:
+The three required observations:
 
-1. What changed in the tool description.
-2. Whether Gemini selected the tool differently.
-3. Why the description may have affected tool selection.
-
-The results will be documented here after running the experiment.
+1. **What changed:** I changed only the description of `find_lecture` in `mcp-server/lectures.js`, from the long one above to "Look up information from the course." Nothing else changed, and I put the original back afterwards.
+2. **Whether Gemini chose differently:** With both descriptions Gemini called `find_lecture(number: 7)` and gave the same answer. With the vague description it also made a second tool call and read `mcp-server/lectures.json` directly. The run used 2 tool calls instead of 1 and about 58,000 input tokens instead of about 45,500 (the token numbers are in `USAGE.md`).
+3. **Why I think so:** The name `find_lecture` and the `number` parameter still pointed at the right tool, so the vague description did not stop Gemini from choosing it. The extra file read may be because the vague description told it less about what the tool returns, so it checked the data itself. I ran each version only once and Gemini's answers vary, so I cannot be sure the description caused the extra step.
 
 ## Conclusion
 
@@ -284,4 +282,4 @@ Manual testing confirmed that initialization, tool discovery, successful tool ca
 
 The automated checker reported **12/12 checks passed**.
 
-The Gemini CLI experiment and its final results remain to be completed.
+The Gemini CLI description experiment is described above.
