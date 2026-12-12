@@ -107,6 +107,20 @@ One request traced, "join a club" (`POST /api/clubs/7/members`):
 
 Every database call is asynchronous behind one small interface (`get`, `all`, `run`, `exec`, `transaction`), with a SQLite driver for local work and a PostgreSQL driver for the deployment; each dialect has its own numbered migrations, and `connect()` picks the driver from `DATABASE_URL`. Browser sessions are stored in the database, not in memory.
 
+How each screen is drawn, and what the person sees while it waits:
+
+| Screen | Drawn by | Why | While it waits |
+| --- | --- | --- | --- |
+| Sign in or create account (`#/login`) | the browser | one static page (`index.html`) is served and every screen is drawn by the modules in `public/js`; the server returns data, never page markup | nothing to wait for until the form is sent; then the answer or an error sentence appears beside the form |
+| Open clubs (`#/clubs`) | the browser | the same `/api/clubs` data that the MCP tool for open clubs uses, so a screen and a tool cannot show different data and the server has no second copy of the list to keep in step | "Loading…" with a spinner, then the list, an empty message, or an error with Try again (AC-29) |
+| Club detail (`#/clubs/:id`) | the browser | places left and the join button change after every click, so the screen is redrawn from fresh data without a page reload | "Loading…", then the club, or an error with Try again |
+| My shelf (`#/mine`) | the browser | it shows three lists (clubs, next meeting, meetings) that load on their own, so one slow list does not hold back the others | each list shows its own "Loading…" |
+| Calendar (`#/calendar`) | the browser | switching between the month grid and the list happens in the page without asking the server again | "Loading…", then the month grid or the list |
+| Clubs I host (`#/host`) and Create or manage a club (`#/host/new`, `#/host/:id`) | the browser | the form keeps what the host typed when the model assist fails or a save is refused, which a full page reload would lose | "Loading…" for the lists; "Asking the model for questions…" while the assist runs, up to 8 seconds, then the draft or the manual fallback (AC-31) |
+| Profile (`#/profile`) | the browser | name, avatar and password are saved separately, so each part shows its own result without redrawing the rest | "Loading…", then the form; each save shows its own sentence |
+
+The cost of drawing everything in the browser is that nothing useful appears until the stylesheet, the twelve script modules and the first API answer have arrived. `READINESS.md` has the measured numbers.
+
 ## Acceptance criteria
 
 ### Accounts and sessions
@@ -218,6 +232,99 @@ Every database call is asynchronous behind one small interface (`get`, `all`, `r
 - [AC-86] An id is valid by one rule, a whole number from 1 to 2147483647, written once and used by both the HTTP routes and the MCP tools.
 - [AC-87] `GET /health` answers 200 with `{"status":"ok","db":"ok"}` when the database answers, and 503 with `{"status":"error","db":"down"}` when it does not; the log gets one plain sentence and never the connection string.
 - [AC-88] The app stops at start-up, before it connects to anything, with exit code 1 and a sentence that names each missing setting and never a value: `SESSION_SECRET` set but blank in any mode, and `SESSION_SECRET` or `DATABASE_URL` missing when `NODE_ENV` is `production`. Unset outside production still works (a development secret and a local SQLite file).
+
+## Traceability
+
+Every criterion above has at least one test whose title names its id (the browser criteria AC-29 to AC-33 and others are named in `tests/ui.test.js` and run by `tools/ui-check.js`). This table was built from the test files, and `node checks/ex3.mjs` checks the same thing. The criteria that refuse something name their status code in their own line (for example AC-2, 401; AC-7 and AC-8, 403; AC-11, 409; AC-36, 409).
+
+| Criterion | Test file |
+| --- | --- |
+| AC-1 | `accounts.test.js`, `bcrypt.test.js` |
+| AC-2 | `accounts.test.js`, `http.test.js` |
+| AC-3 | `accounts.test.js`, `google.test.js` |
+| AC-4 | `accounts.test.js`, `google.test.js` |
+| AC-5 | `accounts.test.js`, `http.test.js` |
+| AC-6 | `clubs.test.js`, `http.test.js` |
+| AC-7 | `clubs.test.js`, `http.test.js` |
+| AC-8 | `clubs.test.js`, `http.test.js` |
+| AC-9 | `clubs.test.js` |
+| AC-10 | `http.test.js`, `memberships.test.js` |
+| AC-11 | `http.test.js`, `memberships.test.js` |
+| AC-12 | `http.test.js`, `memberships.test.js` |
+| AC-13 | `memberships.test.js` |
+| AC-14 | `http.test.js`, `memberships.test.js` |
+| AC-15 | `http.test.js`, `memberships.test.js` |
+| AC-16 | `http.test.js`, `meetings.test.js` |
+| AC-17 | `http.test.js`, `meetings.test.js` |
+| AC-18 | `http.test.js`, `meetings.test.js` |
+| AC-19 | `assistant.test.js`, `geminiClient.test.js`, `http.test.js` |
+| AC-20 | `assistant.test.js` |
+| AC-21 | `assistant.test.js` |
+| AC-22 | `assistant.test.js`, `geminiClient.test.js`, `http.test.js` |
+| AC-23 | `assistant.test.js`, `http.test.js` |
+| AC-24 | `assistant.test.js`, `http.test.js` |
+| AC-25 | `assistant.test.js`, `http.test.js` |
+| AC-26 | `mcp.test.js` |
+| AC-27 | `mcp.test.js` |
+| AC-28 | `mcp.test.js` |
+| AC-29 | `ui.test.js` |
+| AC-30 | `ui.test.js` |
+| AC-31 | `ui.test.js` |
+| AC-32 | `ui.test.js` |
+| AC-33 | `ui.test.js` |
+| AC-34 | `ui.test.js` |
+| AC-35 | `geminiClient.test.js` |
+| AC-36 | `clubs.test.js` |
+| AC-37 | `db.test.js` |
+| AC-38 | `http.test.js` |
+| AC-39 | `http.test.js` |
+| AC-40 | `google.test.js` |
+| AC-41 | `google.test.js` |
+| AC-42 | `assistant.test.js`, `geminiClient.test.js` |
+| AC-43 | `accounts.test.js`, `mcp.test.js` |
+| AC-44 | `accounts.test.js` |
+| AC-45 | `http.test.js` |
+| AC-46 | `mcp.test.js` |
+| AC-47 | `mcpProcess.test.js` |
+| AC-48 | `clubs.test.js`, `http.test.js`, `meetings.test.js` |
+| AC-49 | `http.test.js` |
+| AC-50 | `http.test.js` |
+| AC-51 | `contrast.test.js` |
+| AC-52 | `contrast.test.js` |
+| AC-53 | `ui.test.js` |
+| AC-54 | `ui.test.js` |
+| AC-55 | `http.test.js`, `meetings.test.js` |
+| AC-56 | `clubs.test.js` |
+| AC-57 | `meetings.test.js` |
+| AC-58 | `ui.test.js` |
+| AC-59 | `ui.test.js` |
+| AC-60 | `sessionStore.test.js` |
+| AC-62 | `postgres.test.js` |
+| AC-63 | `validation.test.js` |
+| AC-64 | `validation.test.js` |
+| AC-65 | `validation.test.js` |
+| AC-66 | `validation.test.js` |
+| AC-67 | `validation.test.js` |
+| AC-68 | `http.test.js`, `loginLimit.test.js` |
+| AC-69 | `bcrypt.test.js`, `loginLimit.test.js` |
+| AC-70 | `loginLimit.test.js` |
+| AC-71 | `ui.test.js` |
+| AC-72 | `http.test.js`, `profile.test.js` |
+| AC-73 | `http.test.js`, `profile.test.js` |
+| AC-75 | `http.test.js`, `profile.test.js` |
+| AC-76 | `http.test.js`, `profile.test.js` |
+| AC-77 | `clubs.test.js`, `http.test.js` |
+| AC-78 | `profile.test.js` |
+| AC-79 | `contrast.test.js` |
+| AC-80 | `ui.test.js` |
+| AC-81 | `ui.test.js` |
+| AC-82 | `seats.test.js` |
+| AC-83 | `google.test.js`, `googlePkce.test.js` |
+| AC-84 | `profile.test.js` |
+| AC-85 | `clubs.test.js` |
+| AC-86 | `validation.test.js` |
+| AC-87 | `health.test.js`, `http.test.js` |
+| AC-88 | `startupCheck.test.js` |
 
 ## Spec vs result
 
