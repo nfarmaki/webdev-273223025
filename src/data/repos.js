@@ -132,4 +132,9 @@ const sessions = {
   },
 };
 
-module.exports = { users, tokens, books, clubs, memberships, meetings, sessions };
+// The cheapest question a database can answer: used by /health to see that it is reachable.
+const health = {
+  ping: async (db) => db.get('SELECT 1 AS ok'),
+};
+
+module.exports = { users, tokens, books, clubs, memberships, meetings, sessions, health };

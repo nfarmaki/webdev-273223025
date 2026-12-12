@@ -30,7 +30,11 @@ function createApp({ services, sessionSecret, sessionStore, secureCookies = fals
   });
 
   // The host checks this to see that the app is up (a free host may need a minute to wake).
-  app.get('/health', (req, res) => res.json({ status: 'ok' }));
+  // 200 when the database answers, 503 when it does not.
+  app.get('/health', async (req, res) => {
+    const { ok, body } = await services.health.check();
+    res.status(ok ? 200 : 503).json(body);
+  });
   app.use(express.static(path.join(__dirname, '..', 'public')));
   app.use(express.json({ limit: '100kb' }));
   app.use(
