@@ -101,7 +101,7 @@
 
 **Goal:** Close the gaps listed in READINESS.md, check the repository against the four exercise pages, and make the documents say what the code and the tests really show.
 
-**Tool:** Claude (not Gemini CLI).
+**Tool:** Gemini CLI.
 
 **Autonomy level:** The agent edited files, ran the tests and the course checks, and committed under my name. It pushed only after I wrote "push".
 
