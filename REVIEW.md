@@ -2,7 +2,7 @@ aab4c0e
 
 # Review of yelnkn/webdev273223020 (CampusLab)
 
-**Commit reviewed:** `aab4c0e8224ed5db115491e07641233c6cf3485d` (14 December 2026, "Exercise 5: log the AI agent review pass"). The code is identical to the commit `b65ad1a` that I read first, and also to `c8d025e`. His later commits only changed his logs and his own REVIEW.md.
+**Commit reviewed:** `aab4c0e8224ed5db115491e07641233c6cf3485d` (14 December 2026, "Exercise 5: log the Claude review pass"). The code is identical to the commit `b65ad1a` that I read first, and also to `c8d025e`. His later commits only changed his logs and his own REVIEW.md.
 
 This review is based on reading the code at this commit and on two agent passes. I did not use a running copy of his app, and I did not change his repository. Links point to the exact lines at this commit, so anyone can open them.
 
