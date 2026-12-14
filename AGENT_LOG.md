@@ -114,7 +114,7 @@
 - The first Traceability table showed 12 UI criteria with no test. The cause was that the UI tests build their titles from pairs of id and text, and the generator did not read those. The generator was fixed and the table made again: all 86 criteria now point to a test.
 - A draft of the screens table said the Profile screen shows at once. The code loads the user first, so it shows "Loading…" and then the form. The text was corrected.
 - The agent's own workspace had no `express` or `bcryptjs`, so the HTTP tests could not run there. I ran them in my Codespace.
-- The GitHub Contributors box kept showing "claude" even though GitHub's API lists only me. I could not fix this, because the box is GitHub's own cached view.
+- The GitHub Contributors box kept showing an extra name that is not mine even though GitHub's API lists only me. I could not fix this, because the box is GitHub's own cached view.
 
 **Changed in review:** I corrected DEFENSE.md and README.md myself (commits 37e61a1 and c2007b6), and I took every test and coverage figure in the documents from my own Codespace run, not from the agent. I also took the fixed `/health` gap out of the list of known gaps.
 
