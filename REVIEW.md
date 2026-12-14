@@ -1,3 +1,5 @@
+b65ad1a
+
 # Review of yelnkn/webdev273223020 (CampusLab)
 
 **Commit reviewed:** `b65ad1aa0c577ebe3139fda06d1966f1968b7dcc` (13 December 2026, "Docs: staff and MCP evidence, READINESS sections 6, 7 and 9")
@@ -6,7 +8,7 @@ This review is based on reading the code at this commit. I did not use a running
 
 ## Findings
 
-| # | Title | Severity | File and line | Source | Verdict | Evidence |
+| ID | Title | Severity | Location | Source | Verdict | Evidence |
 |---|---|---|---|---|---|---|
 | R1 | Every signed-in user gets every user's e-mail address | Medium | [`routes/bookingRoutes.js` 44-55](https://github.com/yelnkn/webdev273223020/blob/b65ad1aa0c577ebe3139fda06d1966f1968b7dcc/routes/bookingRoutes.js#L44-L55), [`data/bookingRepository.js` 113](https://github.com/yelnkn/webdev273223020/blob/b65ad1aa0c577ebe3139fda06d1966f1968b7dcc/data/bookingRepository.js#L113) | A | Confirmed | `GET /bookings/all` only checks that there is a session. The query returns `users.email AS booked_by` for all bookings, and the dashboard shows that column. His `READINESS.md` already lists this (item 4), and `SPEC.md` AC-29 asks for it, so it is a known gap and not a hidden one. |
 | R2 | The session cookie is not `secure` | Medium to High | [`app.js` 33-38](https://github.com/yelnkn/webdev273223020/blob/b65ad1aa0c577ebe3139fda06d1966f1968b7dcc/app.js#L33-L38) | A | Confirmed | The session is set up with `cookie: { secure: false }` and there is no `trust proxy` setting, so on his Render deployment the cookie may be sent over plain HTTP. His `READINESS.md` lists this (item 1, rated high there). |
