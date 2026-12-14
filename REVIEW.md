@@ -2,11 +2,11 @@ aab4c0e
 
 # Review of yelnkn/webdev273223020 (CampusLab)
 
-**Commit reviewed:** `aab4c0e8224ed5db115491e07641233c6cf3485d` (14 December 2026, "Exercise 5: log the Claude review pass"). The code is identical to the commit `b65ad1a` that I read first, and also to `c8d025e`. His later commits only changed his logs and his own REVIEW.md.
+**Commit reviewed:** `aab4c0e8224ed5db115491e07641233c6cf3485d` (14 December 2026, "Exercise 5: log the AI agent review pass"). The code is identical to the commit `b65ad1a` that I read first, and also to `c8d025e`. His later commits only changed his logs and his own REVIEW.md.
 
 This review is based on reading the code at this commit and on two agent passes. I did not use a running copy of his app, and I did not change his repository. Links point to the exact lines at this commit, so anyone can open them.
 
-**Which findings appear in which pass:** R1 and R2 were found by both passes. R3, R4, R5, R6, R7, R10 and R11 were found only by pass A (Gemini CLI). R8, R9 and R12 were found only by pass B (Claude).
+**Which findings appear in which pass:** R1 and R2 were found by both passes. R3, R4, R5, R6, R7, R10 and R11 were found only by pass A (Gemini CLI). R8, R9 and R12 were found only by pass B (Other AI agent).
 
 ## Findings
 
@@ -30,7 +30,7 @@ This review is based on reading the code at this commit and on two agent passes.
 | Pass | Tool and prompt | Confirmed | False positive | Unsure | Precision |
 |---|---|---|---|---|---|
 | A | Gemini CLI, read-only (I answered "No" to every command). Models used: `gemini-3.8-flash`, then `gemini-3-flash-preview` after the first one ran out of free quota; the CLI also used `gemini-3.5-flash-lite` for routing. Prompt: "You are a skeptical code reviewer. Review this project read-only: do not change files and do not run anything that changes state. For each finding give a title, a severity (high: others can read or change data or take over accounts; medium: harm under some conditions, such as missing CSRF protection or leaking error details; low: little direct harm), the file and line, how it could be abused, and how to verify it. Cover authorization on every endpoint, layering (SQL or authorization in routes or MCP tools), UI and accessibility, the model feature, the MCP server, secrets, CSRF and error messages. Say "unsure" when you are unsure. Cite only lines you have actually read." Usage from `/stats`: 30 tool calls, 594,733 input tokens (of which 412,633 were cache reads) and 2,469 output tokens, added up over all models. | 7 (R1 to R7) | 1 (R11) | 1 (R10) | 7 / 8 = 88% |
-| B | Claude, read-only. It ran before I had seen pass A, but it was not a fresh session: it ran inside a longer conversation in which Claude had also helped me with my own project. Prompt: "Read this project's routes, services, data layer, MCP server and model feature without running anything, and list possible authorization, layering, interface and accessibility problems with file and line." No `/stats` figures exist for this pass. | 3 (R1, R2, R9) | 1 (R12) | 1 (R8) | 3 / 4 = 75% |
+| B | Other AI agent, read-only. It ran before I had seen pass A, but it was not a fresh session: it ran inside a longer conversation in which other AI agent had also helped me with my own project. Prompt: "Read this project's routes, services, data layer, MCP server and model feature without running anything, and list possible authorization, layering, interface and accessibility problems with file and line." No `/stats` figures exist for this pass. | 3 (R1, R2, R9) | 1 (R12) | 1 (R8) | 3 / 4 = 75% |
 
 I checked every line cited by both passes against the code at this commit. Gemini's line numbers were wrong or too wide in several places, and I corrected them in the table. For R1, R2 and R9 I also opened the lines on GitHub myself. R8 and R12 are my reading of the code and were not tested in a browser. The severity of each finding is my own choice.
 
