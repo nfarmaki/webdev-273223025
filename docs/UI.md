@@ -44,7 +44,7 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
 - [x] **The page has a correct `<title>` and `lang`.**
   - how I checked: Automated: `node tools/ui-check.js` drives headless Chromium through every screen against the real services with a fake model (120/120 checks passed). `lang="en"` is checked; the title changes on every screen ("Open clubs · Book Club Manager") and is checked on sign-in.
 - [x] **Touch targets are at least 44 pixels.**
-  - how I checked: Automated: `node tools/ui-check.js` drives headless Chromium through every screen against the real services with a fake model (120/120 checks passed). Every button, link-button, input and menu link on the host form is at least 44 px tall.
+  - how I checked: Automated: `node tools/ui-check.js` drives headless Chromium through every screen against the real services with a fake model (120/120 checks passed). Every button, link-button, input and menu link on the host form is at least 44 px tall. That check only looked at the host form. My classmate's review (R6) found that the club-name links on My shelf were about 22 px tall; they now have `min-height: var(--touch-min)`, and `tests/contrast.test.js` (AC-90) checks the rule. I have not re-measured them in a browser since.
 
 ## The model feature
 
