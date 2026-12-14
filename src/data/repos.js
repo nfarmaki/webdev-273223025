@@ -29,6 +29,7 @@ const tokens = {
   insert: (db, { tokenHash, userId, expiresAt }) =>
     db.run('INSERT INTO session_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)', [tokenHash, userId, expiresAt]),
   findByHash: (db, tokenHash) => db.get('SELECT * FROM session_tokens WHERE token_hash = ?', [tokenHash]),
+  removeAllOf: (db, userId) => db.run('DELETE FROM session_tokens WHERE user_id = ?', [userId]),
 };
 
 const books = {

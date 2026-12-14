@@ -61,6 +61,8 @@ module.exports = function profileService({ db, repos, hasher, loginLimiter }) {
       // Anyone else holding a sign-in for this account (a forgotten shared computer, a stolen cookie)
       // is signed out now; the session that made the change stays.
       await repos.sessions.removeOthersOf(db, userId, keepSessionId);
+      // MCP access tokens are sign-ins too: the ones made before the change stop working.
+      await repos.tokens.removeAllOf(db, userId);
     },
   };
 };
