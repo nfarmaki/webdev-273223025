@@ -1,7 +1,7 @@
 'use strict';
 
 const { badRequest, forbidden, notFound, conflict } = require('../errors');
-const { nonEmptyString } = require('./validate');
+const { nonEmptyString, isValidId } = require('./validate');
 const { MAX_CAPACITY, LIMITS } = require('../constants');
 
 module.exports = function clubsService({ db, repos }) {
@@ -15,7 +15,8 @@ module.exports = function clubsService({ db, repos }) {
       throw badRequest(`Capacity must be a whole number from 1 to ${MAX_CAPACITY}.`);
     }
     const currentBookId = input.currentBookId ?? null;
-    if (currentBookId !== null && !(await repos.books.findById(db, currentBookId))) {
+    // The id is checked before the database is asked: PostgreSQL fails on text where it expects a number.
+    if (currentBookId !== null && (!isValidId(currentBookId) || !(await repos.books.findById(db, currentBookId)))) {
       throw badRequest('That book does not exist.');
     }
     return { name, description, capacity: input.capacity, currentBookId };
