@@ -14,6 +14,10 @@ const hashToken = (token) => crypto.createHash('sha256').update(token).digest('h
 
 // hasher is injected ({ hash, verify }) so tests do not need the real bcrypt.
 module.exports = function authService({ db, repos, hasher, now, loginLimiter }) {
+  // A hash of a random password nobody knows, made once, for sign-ins whose account has no password to check.
+  let standIn;
+  const standInHash = () => (standIn ||= hasher.hash(crypto.randomBytes(24).toString('hex')));
+
   // One transaction, so a half-made account is never left behind.
   const linkProvider = ({ provider, subject, email, emailVerified, displayName }) =>
     db.transaction(async (tx) => {
@@ -90,7 +94,14 @@ module.exports = function authService({ db, repos, hasher, now, loginLimiter }) 
       const user = normalised ? await repos.users.findByEmail(db, normalised) : undefined;
       const secret = String(password);
       // A password no one could have registered (see the 72-byte limit) is wrong; it is not worth hashing.
-      const ok = Buffer.byteLength(secret) <= LIMITS.passwordBytes && Boolean(user?.password_hash) && (await hasher.verify(secret, user.password_hash));
+      let ok = false;
+      if (Buffer.byteLength(secret) <= LIMITS.passwordBytes) {
+        // An unknown e-mail, or an account with no password (made with Google), is checked against a stand-in
+        // hash, so every sign-in does one password check and the response time does not tell which e-mails exist.
+        const stored = user?.password_hash || (await standInHash());
+        const matches = await hasher.verify(secret, stored);
+        ok = matches && Boolean(user?.password_hash);
+      }
       if (!ok) {
         loginLimiter.recordFailure(address, normalised);
         throw unauthorized('Invalid email or password.');
