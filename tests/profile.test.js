@@ -189,3 +189,15 @@ test('AC-84 a Google-only account that sets a first password also closes its oth
   await s.profile.changePassword(social.id, { newPassword: 'first-password' }, { keepSessionId: 'social-a' });
   assert.deepEqual(await sessionIds(db), ['social-a']);
 });
+
+test('R1 a password change also stops the MCP tokens made before it, and leaves other people\'s tokens alone', async () => {
+  const { s, alice, bob } = await setup();
+  const old = (await s.auth.createToken(alice.id)).token;
+  const others = (await s.auth.createToken(bob.id)).token;
+  assert.equal((await s.auth.userForToken(old)).id, alice.id);
+  await s.profile.changePassword(alice.id, { currentPassword: 'password-1', newPassword: 'brand-new-1' });
+  assert.equal((await thrown(() => s.auth.userForToken(old))).status, 401);
+  assert.equal((await s.auth.userForToken(others)).id, bob.id);
+  const fresh = (await s.auth.createToken(alice.id)).token;
+  assert.equal((await s.auth.userForToken(fresh)).id, alice.id);
+});
