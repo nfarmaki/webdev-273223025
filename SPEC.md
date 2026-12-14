@@ -33,7 +33,7 @@ Users are readers who join reading circles and hosts who run them. Any signed-in
 - `routes/` hold HTTP only, `services/` hold rules, authorization and transactions, `data/` holds SQL. HTTP routes and MCP tools call the same service functions.
 - Secrets live in environment variables (`.env.example` has placeholders only).
 - Deployed at a public URL that works on the day of the defence. A free host may sleep, so the UI shows a loading state for slow first requests.
-- Known limitation: local sign-up does not verify the e-mail address, so a social sign-in with a verified address links to an existing local account with that address (see Auth). This is written down so it can be discussed at the defence.
+- Known limitation: local sign-up does not verify the e-mail address, so someone can register an address that is not theirs. When the real owner later signs in with Google and the address is verified, the identity links to that account, and the account's password, other browser sessions and MCP tokens are removed at that moment, so the first registrant is locked out (R2). The owner can set a new password on the profile page.
 
 ## Entities
 
@@ -67,7 +67,7 @@ Users are readers who join reading circles and hosts who run them. Any signed-in
 
 - Local: sign-up and sign-in with e-mail and password; the password is stored as a bcrypt hash; a successful sign-in creates a server-side session.
 - Provider: Google sign-in with the OpenID Connect authorization-code flow and a verified `state` value. The OAuth client stays in Testing mode. Provider sign-in is demonstrated on the stable deployed URL and every redirect URI is registered exactly.
-- Linking: one person has one `users` row. A Google identity is stored in `auth_identities`. If the provider reports the e-mail as verified and a user with that address exists, the identity is linked to that user. If the e-mail is not verified, no link is made and sign-in is refused. Both ways end in the same kind of session.
+- Linking: one person has one `users` row. A Google identity is stored in `auth_identities`. If the provider reports the e-mail as verified and a user with that address exists, the identity is linked to that user. If that user had a password, the password, the other sessions and the MCP tokens of the account are removed in the same step. If the e-mail is not verified, no link is made and sign-in is refused. Both ways end in the same kind of session.
 - Profile: a signed-in person may change their own display name, avatar (an icon and a colour from fixed lists) and password, and nothing else. Changing a password needs the current one; an account made through Google has no password yet and may set a first one. Wrong current passwords are counted like failed sign-ins. Routes: `PATCH /api/me`, `POST /api/me/password`.
 - Authorization lives in the service layer: only the host may edit or delete their club or manage its meetings; a user may only create or delete their own membership.
 

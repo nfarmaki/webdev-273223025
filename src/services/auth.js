@@ -22,6 +22,15 @@ module.exports = function authService({ db, repos, hasher, now, loginLimiter }) 
       if (!emailVerified) throw forbidden('The provider has not verified this e-mail address.');
       const address = email.trim().toLowerCase();
       const existing = await repos.users.findByEmail(tx, address);
+      if (existing && existing.password_hash) {
+        // Sign-up does not prove an address is the person's own, so a password that is already there may
+        // belong to someone who registered it first. Google has just proved who owns the address: the old
+        // password, the other browser sessions and the MCP tokens of the account stop working. The owner can
+        // set a new password on the profile page (an account without a password may set a first one).
+        await repos.users.setPasswordHash(tx, existing.id, null);
+        await repos.sessions.removeOthersOf(tx, existing.id, null);
+        await repos.tokens.removeAllOf(tx, existing.id);
+      }
       const userId = existing
         ? existing.id
         : await repos.users.insert(tx, { email: address, passwordHash: null, displayName: (displayName || address.split('@')[0]).slice(0, LIMITS.displayName) });
