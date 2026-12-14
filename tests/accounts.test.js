@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { setup, thrown } = require('./helpers');
+const repos = require('../src/data/repos');
 
 test('AC-1 registering stores a hash and never the plain password', async () => {
   const { db, s } = await setup();
@@ -103,4 +104,24 @@ test('AC-44 only a hash of the token is stored, never the token itself', async (
   assert.notEqual(row.token_hash, token);
   assert.equal(JSON.stringify(row).includes(token), false);
   assert.match(row.token_hash, /^[0-9a-f]{64}$/);
+});
+
+test('AC-3 R2 linking Google to a password account ends that password, its other sessions and its tokens, so a squatter who registered the address first is locked out', async () => {
+  const { db, s, alice, bob } = await setup();
+  // "alice" stands for the person who registered the address first, without proving it was theirs.
+  const squatterToken = (await s.auth.createToken(alice.id)).token;
+  const bobToken = (await s.auth.createToken(bob.id)).token;
+  await repos.sessions.save(db, 'squatter-session', JSON.stringify({ userId: alice.id }), '2026-12-31T00:00:00.000Z');
+  await repos.sessions.save(db, 'bobs-session', JSON.stringify({ userId: bob.id }), '2026-12-31T00:00:00.000Z');
+
+  const owner = await s.auth.signInWithProvider({ provider: 'google', subject: 'g-owner', email: 'alice@example.com', emailVerified: true });
+  assert.equal(owner.id, alice.id);
+
+  assert.equal((await thrown(() => s.auth.login({ email: 'alice@example.com', password: 'password-1' }))).status, 401);
+  assert.equal((await thrown(() => s.auth.userForToken(squatterToken))).status, 401);
+  assert.equal(await repos.sessions.find(db, 'squatter-session'), undefined);
+  // Other people's sign-ins are not touched, and Google still reaches the account.
+  assert.equal((await s.auth.userForToken(bobToken)).id, bob.id);
+  assert.notEqual(await repos.sessions.find(db, 'bobs-session'), undefined);
+  assert.equal((await s.auth.signInWithProvider({ provider: 'google', subject: 'g-owner', email: 'alice@example.com', emailVerified: true })).id, alice.id);
 });
