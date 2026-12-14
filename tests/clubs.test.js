@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { setup, thrown } = require('./helpers');
+const { setup, thrown, fakeHasher, NOW } = require('./helpers');
+const { createServices } = require('../src/services');
 const repos = require('../src/data/repos');
 const clubsService = require('../src/services/clubs');
 const membershipsService = require('../src/services/memberships');
@@ -173,4 +174,20 @@ test('AC-85 lowering the capacity while someone joins never leaves the club over
   const members = await repos.memberships.count(db, created.id);
   const capacity = (await repos.clubs.findById(db, created.id)).capacity;
   assert.ok(members <= capacity, `${members} members in a club with ${capacity} place(s) (capacity change: ${change}, join: ${await joining})`);
+});
+
+test('R3 a book id that is not a whole number is refused with 400 before the database is asked (PostgreSQL would fail on it)', async () => {
+  const { db, alice } = await setup();
+  // PostgreSQL refuses text where an integer is expected; SQLite does not. This stand-in behaves like PostgreSQL.
+  const strictDb = {
+    ...db,
+    get: async (sql, params = []) => {
+      if (/FROM books WHERE id/.test(sql) && !Number.isInteger(params[0])) throw new Error('invalid input syntax for type integer');
+      return db.get(sql, params);
+    },
+  };
+  const s = createServices({ db: strictDb, hasher: fakeHasher, now: () => NOW });
+  for (const bad of ['abc', '1', 1.5, true, [], {}]) {
+    assert.equal((await thrown(() => s.clubs.createClub(alice.id, club({ currentBookId: bad })))).status, 400, JSON.stringify(bad));
+  }
 });
