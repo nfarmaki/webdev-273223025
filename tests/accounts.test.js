@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { setup, thrown } = require('./helpers');
+const { setup, thrown, fakeHasher, NOW } = require('./helpers');
+const { createServices } = require('../src/services');
 const repos = require('../src/data/repos');
 
 test('AC-1 registering stores a hash and never the plain password', async () => {
@@ -124,4 +125,24 @@ test('AC-3 R2 linking Google to a password account ends that password, its other
   assert.equal((await s.auth.userForToken(bobToken)).id, bob.id);
   assert.notEqual(await repos.sessions.find(db, 'bobs-session'), undefined);
   assert.equal((await s.auth.signInWithProvider({ provider: 'google', subject: 'g-owner', email: 'alice@example.com', emailVerified: true })).id, alice.id);
+});
+
+test('AC-2 R8 sign-in does the same password work for an unknown e-mail and for an account with no password, so the time does not reveal which e-mails exist', async () => {
+  const { db } = await setup();
+  let verified = 0;
+  const countingHasher = { ...fakeHasher, verify: async (...args) => { verified += 1; return fakeHasher.verify(...args); } };
+  const s = createServices({ db, hasher: countingHasher, now: () => NOW });
+  await s.auth.signInWithProvider({ provider: 'google', subject: 'g-dora', email: 'dora@example.com', emailVerified: true });
+
+  const known = await thrown(() => s.auth.login({ email: 'alice@example.com', password: 'wrong-password' }));
+  assert.equal(known.status, 401);
+  assert.equal(verified, 1);
+
+  for (const email of ['nobody@example.com', 'dora@example.com']) {
+    verified = 0;
+    const refused = await thrown(() => s.auth.login({ email, password: 'wrong-password' }));
+    assert.equal(refused.status, 401);
+    assert.equal(refused.message, known.message);
+    assert.equal(verified, 1, `${email} must cost one password check, like a real account`);
+  }
 });
