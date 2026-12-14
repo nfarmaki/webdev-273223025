@@ -52,4 +52,23 @@ None. In my own manual pass I opened the code for R1, R2 and R9 on GitHub. I did
 
 ## Replies to the review of my project
 
-His review of my project was pushed on 14 December 2026 (his commit `c8d025e`). My replies to each of his findings are not written yet.
+His review of my project is in his repository at commit `c8d025e`; it reviewed my commit `c41190e`. I checked each of his eight findings against my code first. All eight describe something that is really in the code. Six I fixed, test first: the `test(Rn)` commit failed in CI (red) and the `fix(Rn)` commit passed (green). Two I dispute.
+
+| His ID | Verdict | Test commit (red) | Fix commit (green) | What I did |
+|---|---|---|---|---|
+| R1 MCP tokens cannot be revoked | Fixed | `c3ff94c` | `52fa203` | Changing the password now also deletes every MCP token of that account (`repos.tokens.removeAllOf`). |
+| R2 Google sign-in keeps the old password | Fixed | `2fec37c` | `65688e5` | When Google links to an account that has a password, the password, the other sessions and the MCP tokens are removed. SPEC.md "Known limitation" is rewritten. |
+| R3 `currentBookId` not checked | Fixed | `c18f31d` | `d89feca` | A book id that is not a whole number is refused with 400 before the database is asked. |
+| R4 no limit on model calls | Fixed | `7f2bb33` | `7c75438` | One host may make 10 model calls in 10 minutes, then 429 with a sentence; new criterion AC-89. |
+| R5 `updateMeeting` allows past times | Disputed | none | none | See below. |
+| R6 club-name links are 22 px tall | Fixed | `a0eadf1` | `abca822` | The links get `min-height: var(--touch-min)`; new criterion AC-90; the evidence line in `docs/UI.md` now says what was and was not measured. |
+| R7 limiter may group everyone behind the proxy | Disputed | none | none | See below. |
+| R8 timing shows which e-mails exist | Fixed | `017d701` | `17344c1` | Sign-in now does one password check for an unknown e-mail and for an account without a password too. |
+
+**Trade-off of the R2 fix.** Someone who had both a password and Google sign-in loses the password the first time Google links to the account. They can set a new one on the profile page. I chose this because sign-up does not prove that an address belongs to the person who typed it, so the existing password may belong to a stranger.
+
+**R5, disputed.** AC-18 in SPEC.md says "Scheduling a meeting with a start time in the past returns 400". That is what the code does (`createMeeting`). Editing is not scheduling: the edit form sends the whole meeting, including its time, so a host who fixes the questions or the title of a meeting that already took place sends a past time. Blocking past times on update would stop that. The cost of my choice is that a host can also move a meeting to another past date; it harms no one else. I decided to keep this, and I wrote it down here so it is a choice and not an oversight.
+
+**R7, disputed, and I cannot prove it either way.** `src/app.js` line 19 sets `trust proxy` to 1 in production, so `req.ip` is the client address that Render's one proxy saw, not the proxy's own address. The limiter is keyed on that address (`src/routes/auth.js`). So I expect users to be counted separately. I have not tested it through the real proxy, because the exercise rules do not allow repeated failed sign-ins against a live site. He marked it as unsure as well.
+
+**Not fixed and not disputed.** None.
