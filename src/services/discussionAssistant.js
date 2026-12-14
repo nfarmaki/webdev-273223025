@@ -1,6 +1,6 @@
 'use strict';
 
-const { badRequest } = require('../errors');
+const { badRequest, tooManyRequests } = require('../errors');
 const { TAGS } = require('../constants');
 const { nonEmptyString } = require('./validate');
 
@@ -36,7 +36,17 @@ function withTimeout(promise, ms) {
 
 // The model call lives here, not in a route. `client` is injected (null when there is no key),
 // so tests use a fake and the real provider is never called from a test.
-module.exports = function discussionAssistantService({ clubs, client, timeoutMs = 8000, logger }) {
+module.exports = function discussionAssistantService({ clubs, client, timeoutMs = 8000, logger, now = () => new Date(), maxCalls = 10, windowMs = 10 * 60 * 1000 }) {
+  // Each model call costs money and quota, so one host may make `maxCalls` in `windowMs`. The times live in
+  // memory, which is right for one server (with several they would move into the database).
+  const callTimes = new Map(); // user id -> times of recent model calls
+  const recentCalls = (actorId) => {
+    const t = now().getTime();
+    const list = (callTimes.get(actorId) ?? []).filter((time) => t - time < windowMs);
+    if (list.length) callTimes.set(actorId, list);
+    else callTimes.delete(actorId);
+    return list;
+  };
   const fallback = () => ({ source: 'manual', questions: [], tags: [], message: FALLBACK_MESSAGE });
 
   return {
@@ -49,6 +59,14 @@ module.exports = function discussionAssistantService({ clubs, client, timeoutMs 
         logger.info('discussion assistant: outcome=no-key');
         return fallback();
       }
+
+      const recent = recentCalls(actorId);
+      if (recent.length >= maxCalls) {
+        const minutes = Math.ceil((recent[0] + windowMs - now().getTime()) / 60000);
+        logger.info('discussion assistant: outcome=rate-limited');
+        throw tooManyRequests(`You have asked for suggestions many times in a row. Try again in ${minutes} min, or write the questions yourself.`);
+      }
+      callTimes.set(actorId, [...recent, now().getTime()]);
 
       const started = Date.now();
       let outcome = 'ok';

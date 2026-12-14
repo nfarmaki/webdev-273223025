@@ -232,6 +232,7 @@ The cost of drawing everything in the browser is that nothing useful appears unt
 - [AC-86] An id is valid by one rule, a whole number from 1 to 2147483647, written once and used by both the HTTP routes and the MCP tools.
 - [AC-87] `GET /health` answers 200 with `{"status":"ok","db":"ok"}` when the database answers, and 503 with `{"status":"error","db":"down"}` when it does not; the log gets one plain sentence and never the connection string.
 - [AC-88] The app stops at start-up, before it connects to anything, with exit code 1 and a sentence that names each missing setting and never a value: `SESSION_SECRET` set but blank in any mode, and `SESSION_SECRET` or `DATABASE_URL` missing when `NODE_ENV` is `production`. Unset outside production still works (a development secret and a local SQLite file).
+- [AC-89] One host can make at most 10 model calls in 10 minutes (counted in memory, per user). The next request gets 429 with a sentence that says how many minutes to wait and offers the manual way, and the model is not called. Requests that are refused, or that never reach the model (no key, not the host), do not count.
 
 ## Traceability
 
@@ -325,6 +326,7 @@ Every criterion above has at least one test whose title names its id (the browse
 | AC-86 | `validation.test.js` |
 | AC-87 | `health.test.js`, `http.test.js` |
 | AC-88 | `startupCheck.test.js` |
+| AC-89 | `assistant.test.js` |
 
 ## Spec vs result
 
