@@ -75,7 +75,7 @@ The page is plain HTML, one stylesheet pair and twelve small JavaScript modules,
 5. **The demo data on the public site was entered by hand,** with a password that is not in the repository, using made-up names and addresses. The seed (`npm run seed`) is local only and refuses production, so the published seed password never works on the public site. Delete the demo accounts after the defence if they are no longer needed.
 6. **Free-tier limits:** Render sleeps when idle; Neon's free plan and the Gemini free tier have usage limits and their data-handling terms apply to what is sent.
 7. **Logging is plain text to Render's log;** there is no alerting.
-8. **Changing a password ends the other browser sessions but not MCP tokens.** Other sessions of that account are closed (AC-84), and the one that made the change stays; an access token made with `POST /api/me/tokens` keeps working until it is replaced. The profile routes and tests are described in `docs/PROFILE_EXPLAINED.md`; the HTTP tests need one run on a full install.
+8. **Fixed on 14 December 2026 (peer review R1):** changing a password now ends the other browser sessions (AC-84) and also deletes every MCP token of that account, so an access token made earlier stops working. The test is in `tests/profile.test.js`; the fix commit is `52fa203`. The profile routes and tests are described in `docs/PROFILE_EXPLAINED.md`; the HTTP tests need one run on a full install.
 
 ## Model feature in production
 
