@@ -37,3 +37,13 @@ test('AC-79 the avatar picture colour has at least 3:1 against each of the six a
   const failing = rows.filter((r) => r.value < 3).map((r) => `${r.bg} is ${r.value.toFixed(2)}:1`);
   assert.deepEqual(failing, []);
 });
+
+test('AC-90 R6 the club-name links on My shelf are as tall as the touch-size token (44 px) and sit on their own line box', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'css', 'app.css'), 'utf8');
+  const rules = [...css.matchAll(/(^|\})\s*([^{}]*\.shelf__title a(?![\w:-])[^{}]*)\{([^}]*)\}/g)].filter((m) => !/:(hover|focus)/.test(m[2]));
+  const body = rules.map((m) => m[3]).join(';');
+  assert.match(body, /min-height:\s*var\(--touch-min\)/, 'the link needs min-height: var(--touch-min)');
+  assert.match(body, /display:\s*(inline-flex|inline-block|flex|block)/, 'min-height only applies to a box that is not plain inline');
+  const tokens = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'css', 'tokens.css'), 'utf8');
+  assert.match(tokens, /--touch-min:\s*2\.75rem/, 'the token itself stays 2.75rem (44 px at 16 px)');
+});
