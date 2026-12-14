@@ -144,3 +144,24 @@ test('AC-19 createServices wires the assistant with whichever client and logger 
   const defaults = createServices({ db: await openDb(), hasher: fakeHasher });
   assert.equal(typeof defaults.assistant.suggest, 'function');
 });
+
+test('AC-89 R4 one host can ask the model only a few times in ten minutes; then 429, the model is not called, and the limit is per person', async () => {
+  let t = new Date('2026-12-01T10:00:00.000Z').getTime();
+  const client = fakeClient(GOOD);
+  const { assistant, alice, bob, club, s } = await withClub(client, { now: () => new Date(t), maxCalls: 3 });
+  const bobClub = await s.clubs.createClub(bob.id, { name: 'Bob club', capacity: 5 });
+
+  for (let i = 0; i < 3; i += 1) assert.equal((await assistant.suggest(alice.id, club.id, NOTES)).source, 'model');
+  const refused = await thrown(() => assistant.suggest(alice.id, club.id, NOTES));
+  assert.equal(refused.status, 429);
+  assert.match(refused.message, /minutes|write the questions yourself/i);
+  assert.equal(client.calls.length, 3, 'the fourth request must not reach the model');
+
+  // Another host is not affected, and a refused request is not counted again.
+  assert.equal((await assistant.suggest(bob.id, bobClub.id, NOTES)).source, 'model');
+
+  // Ten minutes later the first call has left the window.
+  t += 10 * 60 * 1000 + 1;
+  assert.equal((await assistant.suggest(alice.id, club.id, NOTES)).source, 'model');
+  assert.equal(client.calls.length, 5);
+});
